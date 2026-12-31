@@ -49,7 +49,7 @@ name=obj('name',prism(rings,.3)); hew(name,.0145,.0085,.13,.004,.62); shade(name
 def door(w,h,r,n=22):
     a=[(-w/2,-.4)]+[(-w/2+r+r*math.cos(math.pi-t),h-r+r*math.sin(math.pi-t)) for t in np.linspace(0,math.pi/2,n)]+[(w/2-r+r*math.cos(t),h-r+r*math.sin(t)) for t in np.linspace(math.pi/2,0,n)]+[(w/2,-.4)]; return a
 o,i=door(6.5,4.3,1.9),door(5.7,3.9,1.5); quads=[[o[k],o[k+1],i[k+1],i[k]] for k in range(len(o)-1)]
-arch=obj('arch',prism(quads,.75)); hew(arch,.046,.05,.42,.016,.6)
+arch=obj('arch',prism(quads,.75)); hew(arch,.038,.085,.52,.03,.5)
 bm=bmesh.new(); bm.from_mesh(arch.data)
 def icicle(x,y,z,l,r):
     seg=6; lean=Vector((random.uniform(-.04,.04),random.uniform(-.04,.04),0)); last=None
@@ -64,7 +64,7 @@ x=-2.55
 while x<2.55:
     l=random.choice([.09,.13,.18,.26,.4])*random.uniform(.7,1.35); icicle(x,random.choice([-.33,-.3,-.1,.15,.33]),under(x),l,.018+l*.075); x+=random.uniform(.045,.15)
 bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]); bm.to_mesh(arch.data); bm.free(); shade(arch,.7)
-bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=40,radius1=.74,radius2=.63,depth=1.12); bmesh.ops.translate(bm,verts=bm.verts[:],vec=(0,0,.06)); stand=obj('stand',bm); hew(stand,.03,.05,.3,.01,.6,flat=.62); shade(stand,.4)
+bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=40,radius1=.74,radius2=.63,depth=1.12); bmesh.ops.translate(bm,verts=bm.verts[:],vec=(0,0,.06)); stand=obj('stand',bm); hew(stand,.026,.075,.33,.016,.6,flat=.62); shade(stand,.4)
 for k in range(3):
     n=11; R=[.75+.3*random.random() for _ in range(n)]; ring=[(math.cos(2*math.pi*j/n)*R[j],math.sin(2*math.pi*j/n)*R[j]*.8) for j in range(n)]
     bm=bmesh.new(); f=bm.faces.new([bm.verts.new((x,y,-.14)) for x,y in ring]); g=bmesh.ops.extrude_face_region(bm,geom=[f]); bmesh.ops.translate(bm,verts=[v for v in g['geom'] if isinstance(v,bmesh.types.BMVert)],vec=(0,0,.2)); bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])

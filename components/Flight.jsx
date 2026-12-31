@@ -28,16 +28,11 @@ export function Flight() {
     const el = section.current
     const pin = host.current.parentElement
     const stop = new AbortController()
-    let was = -1, at = 0
+    let was = -1
     const near = new IntersectionObserver(([e]) => sound.current?.near(e.isIntersecting))
     near.observe(el)
     const tell = (way) => {
       if (way === was) return
-      const t = performance.now()
-      if (t - at > 120) {
-        sound.current?.speed(Math.min(1, Math.abs(way - was) * 40))
-        at = t
-      }
       was = way
       const out = between(way, 0.01, 0.1)
       const into = between(way, 0.8, 0.9)
@@ -46,7 +41,7 @@ export function Flight() {
       el.dataset.at = out === 1 ? (into > 0 ? 'end' : 'way') : 'start'
     }
     import('@/lib/scene/lagoon')
-      .then(({ lagoon }) => stop.signal.aborted ? undefined : lagoon({ host: host.current, section: el, signal: stop.signal, tell, labels: [...words.current.children], sees: (i) => i >= 0 && sound.current?.chime(i), ready: () => (el.dataset.live = '') }))
+      .then(({ lagoon }) => stop.signal.aborted ? undefined : lagoon({ host: host.current, section: el, signal: stop.signal, tell, labels: [...words.current.children], sees: (i) => i >= 0 && sound.current?.chime(i), blows: (v) => sound.current?.wind(v), ready: () => (el.dataset.live = '') }))
       .catch((error) => {
         if (stop.signal.aborted) return
         console.error(error)

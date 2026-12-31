@@ -54,7 +54,7 @@ def ice(name,deep,pale,size,glow):
     frost=g.step(g.m('ADD',g.m('ADD',g.m('MULTIPLY',nz,.62),g.m('MULTIPLY',edge,.42)),g.m('MULTIPLY',g.m('SUBTRACT',fine,.5),1.1)),.38,.74)
     body=g.mix(g.step(cloud,.34,.68),deep,pale); c=g.mix(frost,body,rgb('#eef7fd'))
     h=g.m('ADD',g.m('ADD',g.m('MULTIPLY',cloud,.6),g.m('MULTIPLY',fine,.22)),g.m('MULTIPLY',c1,-.35)); b=g.n('ShaderNodeBump',0,Height=h,Strength=.7,Distance=.05*size)
-    thin=g.n('ShaderNodeAmbientOcclusion',1,{'inside':True,'samples':8},Distance=.16*size) # light comes through where the ice is thin
+    thin=g.n('ShaderNodeAmbientOcclusion',1,{'inside':True,'samples':3},Distance=.16*size) # light comes through where the ice is thin
     light=g.m('ADD',g.m('MULTIPLY',g.m('POWER',g.m('SUBTRACT',1,thin,clamp=True),1),0),g.m('ADD',g.m('MULTIPLY',g.m('POWER',thin,2.0),.40),g.m('ADD',.05,g.m('MULTIPLY',crack,0.42*glow))))
     em=g.n('ShaderNodeEmission',0,Color=g.mix(g.m('MULTIPLY',crack,1.0,clamp=True),pale,rgb('#e6f4fd')),Strength=g.m('MULTIPLY',light,g.m('SUBTRACT',1,g.m('MULTIPLY',frost,.7))))
     g.t.links.new(g.n('ShaderNodeAddShader',0,_0=g.n('ShaderNodeBsdfDiffuse',0,Color=c,Normal=b),_1=em),surf); return m

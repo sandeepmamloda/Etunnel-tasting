@@ -10,10 +10,10 @@ if part=='land':
     for a in [(48,120,15,.022,3),(110,260,46,.0095,11),(230,520,100,.0048,29)]: far(*a).data.materials.append(m)
     c=bpy.data.cameras.new('c'); c.type='PANO'; c.panorama_type='EQUIRECTANGULAR'; c.longitude_min,c.longitude_max=math.radians(-100),math.radians(100); c.latitude_min,c.latitude_max=math.radians(-5),math.radians(45); c.clip_end=2000
     k=bpy.data.objects.new('c',c); sc.collection.objects.link(k); k.location=(0,8,1.6); k.rotation_euler=(math.pi/2,0,0); sc.camera=k
-    sc.render.resolution_x,sc.render.resolution_y=int(5120*min(1,fast**.5)),int(1280*min(1,fast**.5)); sc.render.resolution_percentage=100; cy.samples=max(4,int(9*fast)); cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'
+    sc.render.resolution_x,sc.render.resolution_y=int(4096*min(1,fast**.5)),int(1024*min(1,fast**.5)); sc.render.resolution_percentage=100; cy.samples=max(4,int(7*fast)); cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'
     say('render start'); sc.render.filepath=out+'/land.png'; t=time.time(); bpy.ops.render.render(write_still=True); print('RENDERED',round(time.time()-t),'s')
 else:
-    world(.82); sun(3.4,4); floor=grid('floor',2,2,lambda u,v:(-60+120*u,-40+120*v,0)); m,g,s=material('floor'); g.t.links.new(g.n('ShaderNodeBsdfDiffuse',0,Color=rgb('#3d86b8')),s); floor.data.materials.append(m)
+    world(.82 if part=='name' else .66); sun(3.4 if part=='name' else 2.3,4); floor=grid('floor',2,2,lambda u,v:(-60+120*u,-40+120*v,0)); m,g,s=material('floor'); g.t.links.new(g.n('ShaderNodeBsdfDiffuse',0,Color=rgb('#3d86b8')),s); floor.data.materials.append(m)
     if part=='shore':
         W,L=34,64 # x -34..34, y -12..52
         def f(u,v):
@@ -35,8 +35,8 @@ else:
                 o.data.materials.clear(); o.hide_render=False
             bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; bpy.context.view_layer.objects.active=objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=.0004); bpy.ops.uv.smart_project(angle_limit=math.radians(angle),island_margin=.0012,rotate_method='AXIS_ALIGNED'); bpy.ops.object.mode_set(mode='OBJECT')
             for o in objs: o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons))
-        S={'name':(['name'],3072,6),'arch':(['arch'],3072,5),'bits':(['stand','floe0','floe1','floe2'],2048,6)}[part]; objs=[ob[n] for n in S[0]]; unwrap(objs,72)
-        mat={'name':ice('i',rgb('#07329c'),rgb('#2f7fdc'),.62,1.0),'arch':ice('i',rgb('#1f6299'),rgb('#93c3e0'),1.25,.9),'bits':ice('i',rgb('#22689f'),rgb('#a3cde5'),.75,.9)}[part]
+        S={'name':(['name'],2560,4),'arch':(['arch'],2560,4),'bits':(['stand','floe0','floe1','floe2'],2048,4)}[part]; objs=[ob[n] for n in S[0]]; unwrap(objs,72)
+        mat={'name':ice('i',rgb('#07329c'),rgb('#2f7fdc'),.62,1.0),'arch':ice('i',rgb('#1f6299'),rgb('#93c3e0'),1.0,.35),'bits':ice('i',rgb('#22689f'),rgb('#a3cde5'),.7,.35)}[part]
         for o in objs: o.data.materials.append(mat)
         if part=='bits':
             for k,o in enumerate(objs): o.location.x=k*6
