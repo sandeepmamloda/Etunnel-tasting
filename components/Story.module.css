@@ -1,0 +1,38 @@
+.story { position: relative; z-index: 1; }
+.panel { padding: 14vh var(--side); }
+/* The words stand on a light panel, over the hall as it is. No blur: it would cost the 3D scene its frame rate */
+.text { width: fit-content; max-width: 640px; padding: clamp(24px, 2.6vw, 44px); border-radius: clamp(26px, 2.6vw, 42px); background: linear-gradient(150deg, #fffffff2, #d5f0ffeb 40%, #b9e4ffe6); box-shadow: inset 0 2px 0 #fff, inset 0 0 0 1px #eaf8ff, inset 0 -18px 34px #6db9ed40, 0 30px 60px -20px #02102899; }
+.text > a { margin-top: 28px; }
+
+/* With the 3D scene running, text is pinned to its moment in the story */
+:global(.webgl) .story { height: calc(var(--len) * 1vh + 100vh); pointer-events: none; }
+:global(.webgl) .story a { pointer-events: auto; }
+:global(.webgl) .panel {
+  position: absolute; top: calc(var(--at) * var(--len) * 1vh); left: 0; width: 100%; height: 100vh;
+  padding-block: 0; display: flex; align-items: center;
+}
+:global(.webgl) .text { max-width: 33vw; }
+:global(.webgl) .text:has(h1):has(a) { max-width: 44vw; } /* the homepage's welcome: no product stands next to it yet */
+
+@media (max-aspect-ratio: 9/10) {
+  :global(.webgl) .panel { align-items: flex-end; padding-bottom: 7vh; }
+  :global(.webgl) .text, :global(.webgl) .text:has(h1):has(a) { max-width: 560px; }
+}
+
+/* The steps stay at the bottom of the window as long as the story runs */
+.text h1 { font-size: clamp(34px, 4.6vw, 86px); line-height: 0.96; letter-spacing: -0.04em; }
+.text:not(:has(a)) h1 { font-size: clamp(32px, 3.3vw, 62px); }
+.text h2 { font-size: clamp(30px, 3.1vw, 58px); line-height: 0.98; letter-spacing: -0.035em; }
+.text p { color: var(--soft); }
+.rail { display: none; }
+:global(.webgl) .rail { position: sticky; top: calc(100vh - 92px); height: 92px; display: flex; gap: 10px; padding: 0 var(--side); }
+.rail a { flex: 1 1 0; min-width: 0; padding-top: 14px; color: #ffffffd1; font-size: 14px; line-height: 1.25; text-decoration: none; text-shadow: 0 1px 10px #000c; position: relative; }
+.rail a::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: #ffffff57; transition: background 0.3s; }
+.rail a.done::before { background: #b9e4ff; box-shadow: 0 0 14px #00c8ffb3; }
+.rail a:hover, .rail a[aria-current] { color: #fff; }
+.rail a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media (max-width: 960px), (max-aspect-ratio: 9/10) {
+  :global(.webgl) .rail { top: calc(100vh - 34px); top: calc(100svh - 34px); height: 34px; gap: 6px; }
+  .rail span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(.webgl) .panel { padding-bottom: 66px; }
+}

@@ -1,0 +1,66 @@
+.doors { position: relative; z-index: 1; overflow: clip; padding: clamp(96px, 10vw, 170px) var(--side); background: radial-gradient(60% 50% at 50% 30%, #fff, #fff0), linear-gradient(#d5f0ff, #b9e4ff); }
+.doors h2 { text-align: center; font-size: clamp(36px, 5vw, 84px); }
+.doors ul { list-style: none; padding: 0; margin-top: clamp(48px, 6vw, 96px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 56px); perspective: 1700px; }
+.doors a { display: block; color: var(--ink); text-decoration: none; border-radius: 36px; }
+.doors li:nth-child(1) { --turn: 15deg; transform-origin: 100% 50%; }
+.doors li:nth-child(3) { --turn: -15deg; transform-origin: 0 50%; }
+.doors li { transform: rotateY(var(--turn, 0deg)); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.doors li:hover, .doors li:focus-within { transform: rotateY(0) translateZ(50px); }
+.doors a > :first-child { height: clamp(340px, 37vw, 620px); }
+.doors strong { display: block; margin-top: 30px; font-size: clamp(24px, 2.2vw, 38px); font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+.text { display: block; margin-top: 14px; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5; color: var(--soft); max-width: 38ch; }
+.more { display: inline-block; margin-top: 20px; font-size: 17px; font-weight: 500; color: var(--blue-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.doors a:hover .more { text-decoration-thickness: 2px; }
+.doors a:focus-visible { outline: 3px solid var(--blue); outline-offset: 10px; }
+
+.vision { position: relative; z-index: 1; height: 100vh; min-height: 560px; background: linear-gradient(#b9e4ff, #d5f0ff); view-timeline: --eye block; }
+.stage { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; }
+.iris { position: absolute; inset: 0; background: #0a0f2c; }
+.iris > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: hue-rotate(-32deg) brightness(1.15); }
+.iris::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#050a2400 25%, #050a24e0 78%); }
+.creed { position: absolute; z-index: 1; inset: auto 0 0; padding: 0 var(--side) clamp(44px, 9vh, 96px); display: grid; grid-template-columns: 7fr 4fr; align-items: end; gap: 6vw; color: #fff; }
+.creed h2 { font-size: clamp(38px, 6vw, 112px); line-height: 0.98; letter-spacing: -0.04em; }
+.creed p { margin: 0; color: #e3f3ff; }
+
+.reasons { position: relative; z-index: 1; padding: clamp(84px, 9vw, 150px) var(--side) clamp(60px, 7vw, 120px); background: radial-gradient(60% 900px at 100% 60%, #6db9ed80, #6db9ed00), linear-gradient(#d5f0ff, #b9e4ff); }
+.slot { position: sticky; top: calc(104px + var(--i) * 22px); padding-bottom: 9vh; perspective: 1600px; }
+.slab { display: grid; grid-template-columns: 1fr 1.1fr; gap: 5vw; align-items: center; min-height: min(72vh, 700px); padding: clamp(18px, 1.6vw, 28px); border-radius: 48px; background: linear-gradient(150deg, #fff, #e2f4ff 60%, #cdeaff); box-shadow: 0 40px 80px -40px #2478b8a6; }
+.slab > div { padding: 24px 0 24px clamp(8px, 3vw, 56px); }
+.slab h2 { font-size: clamp(32px, 3.9vw, 70px); }
+.slab p { max-width: 46ch; font-size: clamp(16px, 1.25vw, 20px); }
+.slab a { margin-top: 32px; }
+.slab > span { align-self: stretch; min-height: 340px; }
+
+@media (max-width: 960px) {
+  .doors ul { grid-template-columns: 1fr; gap: 64px; }
+  .doors li:nth-child(n) { transform: none; }
+  .doors a > :first-child { height: 92vw; max-height: 520px; }
+  .creed { grid-template-columns: 1fr; gap: 20px; }
+  .slot { top: calc(84px + var(--i) * 12px); }
+  .slab { grid-template-columns: 1fr; gap: 0; border-radius: 40px; min-height: 0; }
+  .slab > div { order: 1; padding: 26px 8px 14px; }
+  .slab > span { min-height: 0; height: 52vw; max-height: 34vh; }
+  .slab p { font-size: 16px; line-height: 1.45; }
+  .slab a { margin-top: 20px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .doors h2 { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .doors a > :first-child { animation: pass linear both, deepen linear both; animation-timeline: view(); animation-range: cover, entry 0% cover 40%; }
+    .vision { height: 280vh; }
+    .iris { animation: open linear both; animation-timeline: --eye; animation-range: entry 40% contain 55%; }
+    .iris > img { animation: near linear both; animation-timeline: --eye; animation-range: entry 0% contain 70%; }
+    .creed h2, .creed p { animation: rise linear both; animation-timeline: --eye; animation-range: contain 42% contain 68%; }
+    .creed p { animation-range: contain 50% contain 76%; }
+    .slab { animation: land linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .doors li { transition: none; } }
+@keyframes pass { from { --sy: -30; } to { --sy: 130; } }
+@keyframes deepen { from { transform: translateY(120px) scale(0.8); opacity: 0; } }
+@keyframes rise { from { transform: translateY(90px); opacity: 0; } }
+/* from the shape of a fingertip on a sensor to the whole window */
+@keyframes open { from { clip-path: inset(24vh calc(50% - 15vh) 24vh round 15vh); } 45% { clip-path: inset(9vh calc(50% - min(44vw, 46vh)) 9vh round 41vh); } to { clip-path: inset(0 0 0 round 0); } }
+@keyframes near { from { transform: scale(1.5); } }
+@keyframes land { from { transform: translateY(80px) rotateX(-28deg) scale(0.9); transform-origin: 50% 0; } }

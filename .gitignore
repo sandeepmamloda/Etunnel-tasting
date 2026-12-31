@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env*
+.vercel/
+.DS_Store
+*.log
+# local screenshots used while designing
+docs/**/image.png
+lib/image*png
+__pycache__/

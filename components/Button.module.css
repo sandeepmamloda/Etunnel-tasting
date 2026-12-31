@@ -1,0 +1,10 @@
+.button {
+  display: inline-block; padding: 18px 28px; border: 1px solid #fff; border-radius: 99px;
+  background: linear-gradient(#fff, #d5f0ff); box-shadow: 0 12px 24px -12px #3d92cfb3;
+  color: var(--ink); text-decoration: none; font-weight: 500; font-size: 17px; line-height: 1;
+  transition: background 0.2s, border-color 0.2s, color 0.4s;
+}
+.button:hover { background: #fff; color: var(--blue-dark); }
+.solid { border-color: var(--blue); background: linear-gradient(#0866f5, #0863e8); box-shadow: inset 0 1.5px 0 #ffffff80, inset 0 -8px 14px #0650c480, 0 14px 26px -12px #0863e8; color: #fff; }
+.solid:hover { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
+.button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }

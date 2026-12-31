@@ -1,0 +1,29 @@
+.section { display: flex; justify-content: space-between; align-items: flex-start; gap: 6vw; padding: clamp(116px, 12vw, 180px) var(--side) 100px; color: var(--ink); background: radial-gradient(60% 800px at 10% 0, #fff, #fff0), radial-gradient(60% 900px at 100% 100%, #6db9ed99, #6db9ed00), #b9e4ff; }
+.words, .card { flex: 0 1 560px; min-width: 0; }
+.section h1 { font-size: clamp(42px, 6vw, 100px); line-height: 0.98; letter-spacing: -0.04em; }
+.words img { display: block; width: 100%; height: auto; aspect-ratio: 28 / 17; object-fit: cover; margin-top: 44px; border-radius: 32px; box-shadow: 0 0 0 2px #fff, 0 30px 60px -24px #3d92cf; }
+.card { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 40px; border-radius: 36px; background: var(--panel); box-shadow: var(--raised); }
+.card[hidden] { display: none; }
+.card:focus { outline: none; }
+.card h2 { font-size: clamp(30px, 3vw, 42px); }
+.card p { margin: 0; font-size: 17px; }
+.card p a { color: var(--blue-dark); text-underline-offset: 4px; }
+.field { width: 100%; }
+.field label { display: block; margin-bottom: 9px; font-weight: 500; font-size: 15px; }
+.field input, .field textarea { display: block; width: 100%; padding: 14px 16px; border: 1px solid #4a86b8; border-radius: 16px; background: #ffffffd9; box-shadow: inset 0 3px 8px #6db9ed4d; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; }
+.field ::placeholder { color: #4a6480; opacity: 1; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field [aria-invalid='true'] { border-color: #c2212b; }
+.card .error { margin-top: 8px; font-size: 15px; color: #a8141f; max-width: none; }
+.card .note { font-size: 15px; }
+.send, .back { font: inherit; font-weight: 500; font-size: 15px; line-height: 1; cursor: pointer; }
+.send { padding: 18px 28px; border: 1px solid var(--blue); border-radius: 99px; background: var(--blue); box-shadow: inset 0 1.5px 0 #ffffff80, 0 14px 26px -12px #0863e8; color: #fff; transition: background 0.2s; }
+.send:hover { background: var(--blue-dark); }
+.back { padding: 8px 0; border: 0; background: none; color: var(--blue-dark); text-decoration: underline; text-underline-offset: 4px; }
+.send:focus-visible, .back:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 960px) {
+  .section { flex-direction: column; align-items: stretch; gap: 32px; padding-bottom: 60px; }
+  .words, .card { flex: none; }
+  .words img { margin-top: 28px; max-height: 260px; }
+}
+@media (max-width: 720px) { .card { padding: 24px; } }

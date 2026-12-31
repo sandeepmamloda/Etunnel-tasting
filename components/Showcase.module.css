@@ -1,0 +1,39 @@
+.showcase { position: relative; z-index: 1; overflow: clip; min-height: 100vh; padding: 112px var(--side) 28px; display: flex; flex-direction: column; background: linear-gradient(#d5f0ff, #b9e4ff); transition: --c 0.8s; isolation: isolate; }
+/* Lamp above, its light on the polished floor below */
+.showcase::before { content: ''; position: absolute; z-index: -1; inset: 0; background:
+  radial-gradient(30% 44% at 50% 44%, #fff, #fff0), radial-gradient(50% 66% at 50% 42%, color-mix(in srgb, var(--c) 26%, transparent), transparent),
+  conic-gradient(from 150deg at 50% -14%, #fff0, #ffffffb3 24deg 36deg, #fff0 60deg); }
+.stage::after { content: ''; position: absolute; z-index: -1; left: calc(-1 * var(--side)); right: calc(-1 * var(--side)); top: calc(100% - 50px); height: 900px; pointer-events: none; background:
+  radial-gradient(38% 150px at 50% 40px, color-mix(in srgb, var(--c) 24%, #fff), transparent),
+  linear-gradient(#eaf8ff, #b9e4ff 420px); box-shadow: 0 -2px 0 #fff; opacity: 0.86; }
+.showcase h2 { font-size: clamp(34px, 3.4vw, 58px); }
+.stage { list-style: none; padding: 0; position: relative; flex: 1; min-height: 280px; perspective: 1300px; cursor: grab; touch-action: pan-y; user-select: none; }
+.stage:active { cursor: grabbing; }
+.stage li { position: absolute; left: 50%; bottom: 0; width: min(40vw, 600px); height: 100%; margin-left: calc(min(40vw, 600px) / -2); transform: translate3d(calc(var(--o) * 27vw), 0, calc(var(--a) * -420px)) rotateY(calc(var(--o) * -34deg)); filter: contrast(calc(1 - var(--a) * 0.2)) brightness(calc(1 + var(--a) * 0.1)); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s, opacity 0.5s; }
+.stage li[data-far] { opacity: 0; pointer-events: none; }
+.stage a { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
+.stage a:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
+.stage img { width: auto; height: auto; max-width: 100%; max-height: 100%; filter: drop-shadow(0 30px 28px #0b3f7a73); }
+.about, .names { position: relative; }
+.about { display: grid; grid-template-columns: 1fr minmax(0, 30ch) auto; align-items: end; gap: 40px; margin-top: 12px; }
+.about strong { font-weight: 400; font-size: clamp(56px, min(9vw, 17vh), 160px); line-height: 0.86; letter-spacing: -0.06em; white-space: nowrap; animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.about p { margin: 0; color: var(--soft); font-size: clamp(16px, 1.25vw, 20px); }
+.more { padding: 18px 28px; border-radius: 99px; background: linear-gradient(#0866f5, #0863e8); box-shadow: inset 0 1.5px 0 #ffffff80, 0 14px 26px -12px #0863e8; color: #fff; font-weight: 500; font-size: 17px; line-height: 1; text-decoration: none; white-space: nowrap; }
+.more:hover { background: var(--blue-dark); }
+.more:focus-visible, .names button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.names { display: flex; gap: 10px; margin-top: 28px; }
+.names button { flex: 1 1 0; min-width: 0; padding: 14px 0 10px; border: 0; border-top: 3px solid #0863e840; background: none; color: var(--soft); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.names button:hover { color: var(--blue-dark); border-color: var(--shade); }
+.names button[aria-pressed='true'] { color: var(--blue-dark); border-color: var(--blue); }
+@keyframes rise { from { transform: translateY(0.3em); opacity: 0; } }
+@media (max-width: 960px) {
+  .showcase { min-height: 0; padding-block: 72px 48px; }
+  .stage { flex: none; height: 84vw; min-height: 0; max-height: 520px; margin-top: 24px; perspective: 800px; }
+  .stage li { width: 70vw; margin-left: -35vw; transform: translate3d(calc(var(--o) * 58vw), 0, calc(var(--a) * -300px)) rotateY(calc(var(--o) * -34deg)); }
+  .about { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; }
+  .about strong { font-size: clamp(56px, 19vw, 130px); }
+  .more { justify-self: start; }
+  .names { flex-wrap: wrap; gap: 4px 10px; }
+  .names button { flex: 1 0 21%; }
+}
+@media (prefers-reduced-motion: reduce) { .stage li, .about strong { transition: none; animation: none; } }

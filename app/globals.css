@@ -1,0 +1,43 @@
+/* Only what belongs to every page. Each component has its own .module.css.
+   State classes on <html>, set by the 3D scene: webgl, ready, night, reading; menu is set by the phone menu. */
+:root {
+  --sky: #b9e4ff;
+  --light: #d5f0ff;
+  --glass: #c6e8ff;
+  --blue: #0866f5;
+  --blue-dark: #0650c4;
+  --ink: #071a3d;
+  --soft: #173451;
+  --edge: #eaf8ff;
+  --shade: #6db9ed;
+  --cyan: #00c8ff;
+  --green: #35e6b5;
+  --rule: #0863e833;
+  /* A raised light surface: a lit upper edge, and a blue shadow below */
+  --panel: linear-gradient(160deg, #ffffffe6, #d5f0ffd9 45%, #c6e8ffe0);
+  --raised: inset 0 1.5px 0 #fff, inset 0 0 0 1px #eaf8ff, inset 0 -14px 28px #6db9ed2e, 0 24px 50px -18px #3d92cf80;
+  --side: clamp(20px, 5.5vw, 80px);
+  --mono: var(--font-mono), ui-monospace, Consolas, monospace;
+  color-scheme: light;
+  --night: #b9e4ff; /* behind everything */
+}
+/* Where the page stands, 0 to 100: moves the view into the openings of components/Sections.module.css */
+@property --sy { syntax: '<number>'; inherits: true; initial-value: 40; }
+
+@property --c { syntax: '<color>'; inherits: true; initial-value: #00c8ff; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--night); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.night { background: #04060d; } /* while the dark 3D hall loads */
+html.menu { overflow: hidden; }
+body { color: var(--ink); font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2 { font-weight: 500; line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(36px, 4.4vw, 72px); }
+h2 { font-size: clamp(32px, 3.5vw, 58px); }
+p { font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; color: var(--soft); margin-top: 20px; max-width: 42ch; }
+
+@media (max-aspect-ratio: 9/10) {
+  h1 { font-size: clamp(32px, 8.4vw, 56px); }
+  h2 { font-size: clamp(28px, 7.4vw, 50px); }
+  p { margin-top: 12px; }
+}

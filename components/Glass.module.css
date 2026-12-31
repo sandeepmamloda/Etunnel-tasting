@@ -1,0 +1,11 @@
+.glass { --lift: 1.01; --rich: 1; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.dark { --lift: 0.7; --rich: 1.35; } /* on a light page more colour would turn the blue to mint */
+.glass svg { position: absolute; }
+.pane { position: absolute; inset: 0; border-radius: inherit; }
+/* Thick glass: light enters above, gathers again below, and the piece throws a soft shadow */
+.pane {
+  -webkit-backdrop-filter: blur(10px) saturate(var(--rich)) brightness(var(--lift)); backdrop-filter: blur(10px) saturate(var(--rich)) brightness(var(--lift));
+  background: linear-gradient(#ffffff2e, #ffffff0a 45%, #ffffff1f);
+  box-shadow: inset 0 0 22px #ffffff26, 0 10px 30px -10px #0a2a4a59, 0 2px 6px #0a2a4a1f;
+}
+.dark .pane { background: linear-gradient(#ffffff1a, #ffffff05 45%, #ffffff0f); box-shadow: inset 0 0 22px #ffffff14, 0 12px 32px -10px #00000080, 0 2px 6px #00000033; }

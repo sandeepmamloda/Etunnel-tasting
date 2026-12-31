@@ -1,0 +1,70 @@
+.header {
+  position: fixed; z-index: 5; inset: 14px max(14px, calc(var(--side) - 34px)) auto; height: 76px; padding: 0 20px 0 34px;
+  display: flex; justify-content: space-between; align-items: center; color: var(--ink);
+}
+
+.home { padding: 12px 0; }
+.logo { height: 18px; display: block; filter: brightness(0) saturate(100%) invert(8%) sepia(36%) saturate(4460%) hue-rotate(207deg) brightness(92%) contrast(101%); }
+.nav { display: flex; gap: 6px; align-items: center; }
+.nav > a { margin-left: 14px; padding: 15px 24px; font-size: 15px; }
+.group { position: relative; }
+.link { display: block; padding: 13px 18px; color: var(--ink); text-shadow: 0 0 7px #ffffffb3; text-decoration: none; font-weight: 500; font-size: 15px; }
+.home:focus-visible, .link:focus-visible, .sub a:focus-visible, .burger:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+.burger { display: none; }
+.logo, .link { transition: color 0.3s, filter 0.3s; }
+/* data-seen: the script has looked at the page. Until then the pages with the dark hall start white */
+.logo.dark, :global(.webgl.night:not(.reading)) .header:not([data-seen]) .logo { filter: brightness(0) invert(1) drop-shadow(0 1px 3px #02102880); }
+
+.bar { position: absolute; z-index: -1; inset: 4px 0; }
+.back { display: none; }
+
+@media (min-width: 961px) {
+  .header { --spring: linear(0, 0.13 7%, 0.62 21%, 0.88 30%, 1.02 41%, 1.045 50%, 1.03 60%, 1.003 78%, 1); }
+  .nav { position: relative; }
+  .link { position: relative; z-index: 1; }
+  .here { color: var(--blue-dark); }
+  .dark.link, :global(.webgl.night:not(.reading)) .header:not([data-seen]) .link { color: #fff; text-shadow: 0 1px 3px #00102866; }
+  .nav > a { background: var(--blue); border-color: #0000; box-shadow: 0 6px 16px -6px #0863e8b3; }
+  .nav > a:hover { background: #1f76ff; }
+
+  .sub {
+    position: absolute; z-index: 2; top: calc(100% + 20px); left: -10px; min-width: 250px; list-style: none; padding: 10px; border-radius: 28px; color: var(--ink);
+    visibility: hidden; transform: translateY(-10px) scale(0.94); transform-origin: 60px 0; transition: transform 0.2s ease-in, visibility 0.2s;
+  }
+  .darkSub { color: #fff; }
+  .sub::before { content: ''; position: absolute; inset: -26px 0 100%; } /* keeps the list open on the way down to it */
+  .back { display: block; position: absolute; z-index: 0; inset: 0; border-radius: inherit; }
+  .sub .backGlass { --lift: 1.02; }
+  .sub .backGlass > i { opacity: 0; transition: opacity 0.16s; }
+  .sub .backGlass > i:first-of-type { background: #f0f9ff85; }
+  .sub.darkSub .backGlass { --lift: 0.62; }
+  .sub.darkSub .backGlass > i:first-of-type { background: #0a182c61; }
+  .sub a { position: relative; display: block; padding: 11px 18px; border-radius: 18px; color: inherit; text-decoration: none; font-size: 15px; white-space: nowrap; opacity: 0; transition: opacity 0.16s, background 0.15s; }
+  .group:hover .sub, .group:focus-within .sub { visibility: visible; transform: none; transition: transform 0.45s var(--spring), visibility 0s; }
+  .group:hover .sub .backGlass > i, .group:focus-within .sub .backGlass > i, .group:hover .sub a, .group:focus-within .sub a { opacity: 1; }
+  .sub a:hover, .sub a:focus-visible { background: #ffffffa6; }
+  .darkSub a:hover, .darkSub a:focus-visible { background: #ffffff2b; }
+  .sub a[aria-current] { font-weight: 500; }
+}
+@media (prefers-reduced-motion: reduce) { .sub, .group:hover .sub, .group:focus-within .sub { transition: none; } }
+@media (min-width: 961px) and (max-width: 1120px) { .link { padding-inline: 12px; } .nav { gap: 0; } }
+
+@media (max-width: 960px) {
+  .header { inset: 10px 10px auto; height: 62px; padding: 0 22px; }
+  .burger { display: grid; gap: 8px; padding: 14px 10px; margin-right: -10px; background: none; border: 0; cursor: pointer; z-index: 1; }
+  .burger i { width: 24px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform 0.2s; }
+  .dark.burger i, :global(.webgl.night:not(.reading)) .header:not([data-seen]) .burger i { background: #fff; }
+  .open .burger i:first-child { transform: translateY(5px) rotate(45deg); }
+  .open .burger i:last-child { transform: translateY(-5px) rotate(-45deg); }
+  .nav { display: none; }
+  .open .nav {
+    position: fixed; z-index: -2; inset: 0; display: block; overflow-y: auto; overscroll-behavior: contain; padding: 92px var(--side) 48px;
+    background: radial-gradient(90% 40% at 100% 0, #fff, #fff0), linear-gradient(#d5f0ff, #b9e4ff);
+  }
+  .group { border-bottom: 1px solid var(--rule); padding: 10px 0 14px; }
+  .link { font-size: 30px; letter-spacing: -0.02em; padding: 8px 0; }
+  .here { color: var(--blue-dark); }
+  .sub { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .sub a { display: block; padding: 9px 0; color: var(--soft); text-decoration: none; font-size: 15px; }
+  .nav > a { margin: 28px 0 0; }
+}

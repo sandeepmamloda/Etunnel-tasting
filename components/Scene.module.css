@@ -1,0 +1,29 @@
+.scene { position: fixed; inset: 0; width: 100%; height: 100%; display: none; opacity: 0; transition: opacity 0.8s; }
+.scene canvas { display: block; width: 100%; height: 100%; }
+:global(.webgl) .scene { display: block; }
+:global(.ready) .scene { opacity: 1; }
+
+/* By day, a veil of light keeps the text readable over the floor */
+.veil { display: none; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, #d8d9dd66 34%, #d8d9dd00 58%); transition: opacity 0.4s; }
+:global(.webgl) .veil { display: block; }
+:global(.night) .veil { opacity: 0; }
+
+/* The homepage's hall is dark, its text white */
+.dusk, :global(.night) .dusk { opacity: 1; background: linear-gradient(0deg, #060711d9, #06071100 190px), linear-gradient(90deg, #060711b8, #06071173 26%, #06071100 50%); }
+
+/* The homepage's products can be turned by hand */
+.hint { display: none; position: fixed; z-index: 1; left: 67%; bottom: 116px; transform: translateX(-50%); margin: 0; padding: 10px 16px; border-radius: 99px; background: #060711b3; color: #fff; font-size: 14px; line-height: 1; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+:global(.ready) .hint { display: block; }
+:global(.ready.at-product:not(.turned):not(.reading)) .hint { opacity: 1; }
+:global(.webgl) :global(#story) { touch-action: pan-y pinch-zoom; }
+:global(.grip) :global(#story) { cursor: grab; }
+:global(.gripped) :global(#story) { cursor: grabbing; }
+
+/* Frame rate, with ?debug in the address */
+.meter { position: fixed; z-index: 3; left: 12px; bottom: 12px; font: 12px/1 var(--mono); background: #000; color: #fff; padding: 6px 8px; }
+
+@media (max-aspect-ratio: 9/10) {
+  .hint { left: 50%; bottom: auto; top: 56%; }
+  .veil { inset: 45% 0 0; background: linear-gradient(#d8d9dd00, #d8d9dde6 45%); }
+  .dusk, :global(.night) .dusk { background: linear-gradient(#06071100, #060711e6 45%); }
+}
