@@ -1,19 +1,19 @@
 import os; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'common.py')).read())
 if part=='land':
-    world(1); sun(3.0,3); o=[]
+    overcast(1.25); sun(1.5,18); o=[]
     def far(R0,R1,h,s,off,nx=620,ny=150):
         def f(u,v):
             a=math.radians(-112+224*u); r=R0*(R1/R0)**v; x,y=r*math.sin(a),r*math.cos(a)+8; k=math.sin(math.pi*min(1,v*1.25))**.8 if v<.8 else math.sin(math.pi*min(1,v*1.25))
             side=.45+.55*min(1,abs(a)/.75)**1.3; return (x,y,-2+max(0,k)*side*h*(.25+.75*ridge(x,y,s,off))+noise.fractal(Vector((x,y,off))*s*9,1,2,5)*h*.03)
         return grid('far',nx,ny,f)
-    m=snow('far',.16,haze=210)
+    m=scanned('far',190)
     for a in [(48,120,15,.022,3),(110,260,46,.0095,11),(230,520,100,.0048,29)]: far(*a).data.materials.append(m)
     c=bpy.data.cameras.new('c'); c.type='PANO'; c.panorama_type='EQUIRECTANGULAR'; c.longitude_min,c.longitude_max=math.radians(-100),math.radians(100); c.latitude_min,c.latitude_max=math.radians(-5),math.radians(45); c.clip_end=2000
     k=bpy.data.objects.new('c',c); sc.collection.objects.link(k); k.location=(0,8,1.6); k.rotation_euler=(math.pi/2,0,0); sc.camera=k
     sc.render.resolution_x,sc.render.resolution_y=int(4096*min(1,fast**.5)),int(1024*min(1,fast**.5)); sc.render.resolution_percentage=100; cy.samples=max(4,int(7*fast)); cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'
     say('render start'); sc.render.filepath=out+'/land.png'; t=time.time(); bpy.ops.render.render(write_still=True); print('RENDERED',round(time.time()-t),'s')
 else:
-    world(.82 if part=='name' else .66); sun(3.4 if part=='name' else 2.3,4); floor=grid('floor',2,2,lambda u,v:(-60+120*u,-40+120*v,0)); m,g,s=material('floor'); g.t.links.new(g.n('ShaderNodeBsdfDiffuse',0,Color=rgb('#3d86b8')),s); floor.data.materials.append(m)
+    world(.82 if part=='name' else .62); sun(3.4 if part=='name' else 1.5,4 if part=='name' else 14); floor=grid('floor',2,2,lambda u,v:(-60+120*u,-40+120*v,0)); m,g,s=material('floor'); g.t.links.new(g.n('ShaderNodeBsdfDiffuse',0,Color=rgb('#3d86b8')),s); floor.data.materials.append(m)
     if part=='shore':
         W,L=34,64 # x -34..34, y -12..52
         def f(u,v):

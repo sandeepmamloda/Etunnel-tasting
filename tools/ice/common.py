@@ -1,5 +1,5 @@
 # Shared by the bakes: light, ice and snow. x right, y into the tunnel, z up; metres
-import bpy, sys, math, time
+import bpy, os, sys, math, time
 import numpy as np
 from mathutils import Vector, noise
 out=sys.argv[sys.argv.index('--')+1]; part=sys.argv[sys.argv.index('--')+2]; fast=float(sys.argv[sys.argv.index('--')+3]) if len(sys.argv)>sys.argv.index('--')+3 else 1
@@ -77,3 +77,17 @@ def bake(objs,name,px,samples):
 def export(objs,name):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]
     bpy.ops.export_scene.gltf(filepath=f'{out}/{name}.glb',use_selection=True,export_format='GLB',export_draco_mesh_compression_enable=True,export_draco_position_quantization=14,export_draco_normal_quantization=10,export_draco_texcoord_quantization=13,export_materials='NONE',export_yup=True)
+
+HAZE=rgb('#aebfd2'); here=os.path.dirname(os.path.abspath(__file__))
+def overcast(strength=1): # the sky of snow_field_puresky, Poly Haven (CC0), its bright place at the end of the tunnel
+    w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes.clear(); g=G(w.node_tree); o=w.node_tree.nodes.new('ShaderNodeOutputWorld')
+    v=g.n('ShaderNodeMapping',0,Vector=g.n('ShaderNodeTexCoord',0),Rotation=(0,0,math.radians(50.4))); i=w.node_tree.nodes.new('ShaderNodeTexEnvironment'); i.image=bpy.data.images.load(here+'/scan/sky.jpg'); w.node_tree.links.new(v,i.inputs[0])
+    c=g.n('ShaderNodeMix',2,{'data_type':'RGBA','blend_type':'MULTIPLY'},_0=1.0,_6=i.outputs[0],_7=(1.02,1.28,1.62,1)); z=g.n('ShaderNodeSeparateXYZ',2,_0=g.n('ShaderNodeTexCoord',0)); c=g.mix(g.step(z,.16,-.02),c,HAZE)
+    w.node_tree.links.new(g.n('ShaderNodeBackground',0,Color=c,Strength=strength),o.inputs[0])
+def scanned(name,haze): # hills under the scanned snow of snow_field_aerial, Poly Haven (CC0)
+    m,g,surf=material(name); at=g.n('ShaderNodeNewGeometry',0); nz=g.n('ShaderNodeSeparateXYZ',2,_0=g.n('ShaderNodeNewGeometry',1)); im=bpy.data.images.load(here+'/scan/aerial.jpg')
+    def t(k,a): i=m.node_tree.nodes.new('ShaderNodeTexImage'); i.image=im; g.t.links.new(g.n('ShaderNodeMapping',0,Vector=at,Scale=(k,k,k),Rotation=(0,0,a)),i.inputs[0]); return g.n('ShaderNodeRGBToBW',0,Color=i.outputs[0])
+    l=g.m('ADD',g.m('MULTIPLY',t(1/70,0),.55),g.m('MULTIPLY',t(1/19,.6),.45)); lie=g.step(g.m('ADD',g.m('MULTIPLY',nz,.75),g.m('MULTIPLY',l,.55)),.62,.98)
+    c=g.mix(lie,g.mix(g.step(l,.1,.6),rgb('#2c3a4e'),rgb('#64768c')),g.mix(g.step(l,.2,.8),rgb('#a7b6c8'),rgb('#dbe4ee'))); b=g.n('ShaderNodeBump',0,Height=l,Strength=.9,Distance=1.6); s=g.n('ShaderNodeBsdfDiffuse',0,Color=c,Normal=b)
+    d=g.n('ShaderNodeCameraData',2); z=g.n('ShaderNodeSeparateXYZ',2,_0=at); f=g.m('SUBTRACT',1,g.m('EXPONENT',g.m('MULTIPLY',d,-1/haze))); low=g.m('MULTIPLY',g.m('EXPONENT',g.m('MULTIPLY',z,-.11)),.7); f=g.m('ADD',f,g.m('MULTIPLY',low,g.m('SUBTRACT',1,f)),clamp=True)
+    g.t.links.new(g.n('ShaderNodeMixShader',0,_0=f,_1=s,_2=g.n('ShaderNodeEmission',0,Color=HAZE,Strength=1)),surf); return m

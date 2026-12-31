@@ -8,6 +8,11 @@ def tile(p,lo,hi,seed,stretch=1): # noise that repeats; stretch: longer along x
 def at(a,x,y): # x, y in tiles
     x=(x*T)%T; y=(y*T)%T; i=x.astype(np.int32); j=y.astype(np.int32); u=(x-i).astype(np.float32); v=(y-j).astype(np.float32); i%=T; j%=T; i1=(i+1)%T; j1=(j+1)%T
     return (a[j,i]*(1-u)+a[j,i1]*u)*(1-v)+(a[j1,i]*(1-u)+a[j1,i1]*u)*v
+def scan(n): # a surface scanned by Poly Haven (CC0), 2048 x 2048, spread to 0..1
+    a=np.fromfile(here+'/scan/'+n+'.f32',np.float32).reshape(2048,2048); lo,hi=np.percentile(a[::4,::4],[.5,99.5]); return np.clip((a-lo)/(hi-lo),0,1)
+def on(a,x,y):
+    n=a.shape[0]; x=(x*n)%n; y=(y*n)%n; i=x.astype(np.int32); j=y.astype(np.int32); u=(x-i).astype(np.float32); v=(y-j).astype(np.float32); i%=n; j%=n; i1=(i+1)%n; j1=(j+1)%n
+    return (a[j,i]*(1-u)+a[j,i1]*u)*(1-v)+(a[j1,i]*(1-u)+a[j1,i1]*u)*v
 def st(x,a,b): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
 W,Y0,L=30.,-11.,58.
 q=np.linspace(-1,1,N); xs=np.sign(q)*np.abs(q)**1.35*W; ys=np.linspace(Y0,Y0+L,N); X,Y=[a.astype(np.float32) for a in np.meshgrid(xs,ys)]
@@ -25,9 +30,13 @@ lip=.16+.42*at(soft,X/11,Y/11+.3)
 big=at(rid,X/30+side+wx*.12,Y/30+wy*.12); mid=at(rid,X/9.5+wx*.2,Y/9.5+side+wy*.2)
 c,s=np.cos(.35),np.sin(.35); wu,wv=X*c+Y*s,-X*s+Y*c # along and across the wind
 sast=at(carve,wu/7+wy*.25,wv/7+wx*.25); sast2=at(carve2,wu/2.6+wy*.3,wv/2.6+wx*.3)
+AH,AC,SH=scan('aerial_h'),scan('aerial_c'),scan('snow_h')
+rx,ry=X*.83+Y*.56,-X*.56+Y*.83
+a1,a2=on(AH,X/27+side,Y/27+.2),on(AH,rx/8.7,ry/8.7); c1,c2=on(AC,X/27+side,Y/27+.2),on(AC,rx/8.7,ry/8.7); s1=on(SH,rx/1.9,ry/1.9); del AH,AC,SH
+print('T scans',round(time.time()-t0,1),flush=True)
 D=np.maximum(d,0); h=st(d,-.10,.10)*lip+.24*D**1.02*(.35+1.0*big)+np.minimum(D*.35,1)*(.55*mid*big+.05)-.0
-rough=st(at(soft,X/16+.2,Y/16+.7)+.35*big,.72,1.0)*st(d,.1,1.6)+st(-d,-.8,-.05)*.6; rough=np.clip(rough,0,1) # where bare broken ice looks out of the snow
-h+=rough*((B-.5)*.34-np.exp(-G*9)*.10)+(1-.75*rough)*np.minimum(D*1.5+.25,1)*(.17*(sast-.5)+.045*(sast2-.5))+(at(fine,X/2.1,Y/2.1)-.5)*(.012+.02*rough)+(at(fb,X/4.3,Y/4.3)-.5)*.10*np.minimum(D+.2,1)
+rough=.55*st(at(soft,X/16+.2,Y/16+.7)+.35*big,.86,1.1)*st(d,.1,1.6)+st(-d,-.45,-.02)*.6; rough=np.clip(rough,0,1) # where bare broken ice looks out of the snow
+h+=rough*((B-.5)*.34-np.exp(-G*9)*.05)+(1-.75*rough)*np.minimum(D*1.5+.25,1)*(.10*(sast-.5)+.03*(sast2-.5))+np.minimum(D*.5+.12,1)*(1.15*(a1-.5)*np.minimum(D*.3+.1,1)+.34*(a2-.5)+.022*(s1-.5))+(at(fine,X/2.1,Y/2.1)-.5)*(.022+.02*rough)+(at(fb,X/4.3,Y/4.3)-.5)*.10*np.minimum(D+.2,1)
 h=np.where(d<-.1,-.6,h-.03).astype(np.float32); print('T height',round(time.time()-t0,1),flush=True)
 gyh,gxh=np.gradient(h,ys,xs); inv=1/np.sqrt(gxh**2+gyh**2+1); nx,ny,nz=-gxh*inv,-gyh*inv,inv
 sun=np.array([-9.,-11.,9.5]); sun/=np.linalg.norm(sun); ndl=np.clip(nx*sun[0]+ny*sun[1]+nz*sun[2],0,1)
@@ -35,7 +44,7 @@ M=1024; k=N//M; hs=h[k//2::k,k//2::k]; xs2,ys2=xs[k//2::k],ys[k//2::k]; X2,Y2=np
 def look(a,x,y):
     x=np.clip(x,-W,W); u=np.clip((np.sign(x)*(np.abs(x)/W)**(1/1.35)+1)/2*(M-1),0,M-1.01); v=np.clip((y-Y0)/L*(M-1),0,M-1.01); i=u.astype(int); j=v.astype(int); u-=i; v-=j; return (a[j,i]*(1-u)+a[j,i+1]*u)*(1-v)+(a[j+1,i]*(1-u)+a[j+1,i+1]*u)*v
 for r_ in np.geomspace(.12,16,34): occ=np.maximum(occ,(look(hs,X2+sun[0]/hor*r_,Y2+sun[1]/hor*r_)-hs-r_*tan)/(r_*.10+.03))
-sh=1-st(occ,-.6,.6); ao=np.ones((M,M))
+sh=1-st(occ,-1.6,1.4); ao=np.ones((M,M))
 for a_ in np.arange(8)*np.pi/4:
     m=np.zeros((M,M))
     for r_ in (.15,.4,1.,2.4,5.): m=np.maximum(m,(look(hs,X2+np.cos(a_)*r_,Y2+np.sin(a_)*r_)-hs)/np.hypot(r_,.05))
@@ -43,13 +52,13 @@ for a_ in np.arange(8)*np.pi/4:
 def up(a):
     p=(np.arange(N)+.5)/k-.5; p=np.clip(p,0,M-1.001); i=p.astype(int); u=(p-i).astype(np.float32); a=a.astype(np.float32); r1=a[:,i]*(1-u)+a[:,i+1]*u; return r1[i]*(1-u)[:,None]+r1[i+1]*u[:,None]
 sh,ao=up(sh),np.clip(up(ao),.12,1); print('T light',round(time.time()-t0,1),flush=True)
-lie=st(nz+.22*(at(fine,X/1.3,Y/1.3)-.5)-.30*rough*(1-.6*st(B,.5,.9)),.49,.75); cl=at(fb,X/3.1,Y/3.1)
+lum=.5*c1+.5*c2; lie=st(nz*.9+.62*(lum-.5)+.10*(at(fine,X/1.3,Y/1.3)-.5)-.30*rough*(1-.6*st(B,.5,.9)),.50,.80); cl=at(fb,X/3.1,Y/3.1)
 crack=np.exp(-G*16)*rough+.6*np.exp(-np.abs(at(fb,X/6,Y/6+.4)-.5)*70)*rough
 def mix(a,b,t): return a*(1-t[...,None])+b*t[...,None]
 C=lambda *v: np.array(v,np.float32)
-bare=mix(C(.055,.19,.33),C(.27,.52,.68),np.clip(cl*1.2-.1,0,1)); bare=mix(bare,C(.62,.80,.90),np.clip(crack,0,1)*.6)
-snow=mix(C(.70,.77,.83),C(.86,.89,.92),np.clip(.35+.9*(at(fine,X/.8,Y/.8)-.4)+.4*(sast-.5),0,1)); alb=mix(bare,snow,lie)
-light=C(.98,.93,.86)*(ndl*sh)[...,None]*.92+C(.27,.41,.60)*(ao*(.55+.45*nz))[...,None]
+bare=mix(C(.075,.125,.20),C(.24,.35,.47),np.clip(cl*1.2-.1,0,1)); bare=mix(bare,C(.62,.80,.90),np.clip(crack,0,1)*.25)
+snow=mix(C(.42,.49,.59),C(.76,.81,.87),np.clip(.15+.75*lum+.45*(at(fine,X/.8,Y/.8)-.5)+.25*(s1-.5),0,1)); alb=mix(bare,snow,lie)
+light=C(.66,.70,.76)*(ndl*sh)[...,None]*.95+C(.17,.245,.37)*(ao**1.25*(.5+.5*nz))[...,None]
 glow=C(.05,.16,.24)*((1-lie)*st(-d,-.9,.1))[...,None] # light in the thin edge over the water
 col=np.clip(alb*light+glow,0,1); col=np.where(col<=.0031308,col*12.92,1.055*col**(1/2.4)-.055).astype(np.float32); print('max',np.percentile(col,[1,50,99],axis=(0,1)).round(2).tolist())
 im=bpy.data.images.new('shore',N,N,alpha=False); im.colorspace_settings.name='Non-Color'; im.pixels.foreach_set(np.dstack([col,np.ones((N,N),np.float32)]).ravel()); im.filepath_raw=out+'/shore.png'; im.file_format='PNG'; im.save()

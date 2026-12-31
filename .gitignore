@@ -9,3 +9,4 @@ out/
 docs/**/image.png
 lib/image*png
 __pycache__/
+tools/ice/scan/
