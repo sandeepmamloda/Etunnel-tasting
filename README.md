@@ -16,7 +16,7 @@ npm run build && npm start
 | `components/Flight.jsx`, `lib/scene/lagoon.js`, `lib/scene/ice.js`, `lib/sound.js` | Opening of the homepage: the name on water, the arches, the products and the photo |
 | `components/Home.jsx`, `Films.jsx` | The other sections of the homepage. The former homepage, the 3D hall, is `app/biometric/` |
 | `lib/products.js`, `solutions.js`, `news.js`, `links.js` | Texts and links; the menu and the footer come from `links.js` |
-| `tools/ice/` | Blender scripts that make `public/ice/`: `mesh.py` and `tex.py` first, then `shore.py` for the banks and `bake.py` for each other part (name, arch, bits, land); `scene.py` puts all together as a Blender file |
+| `tools/ice/` | Blender scripts that make `public/ice/`: `mesh.py` and `tex.py` first, then `bake.py` for each part (name, arch, bits, shore, land); `shore.py` makes the glacier banks of the ice storm version (commit 571bc8d); `scene.py` puts all together as a Blender file |
 | `public/photos`, `public/products` | Photos and product pictures; their sizes are in `lib/pictures.js` |
 
 ## Before launch
