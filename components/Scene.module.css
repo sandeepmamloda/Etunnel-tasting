@@ -8,10 +8,14 @@
 :global(.webgl) .veil { display: block; }
 :global(.night) .veil { opacity: 0; }
 
-/* The homepage's hall is dark, its text white */
+/* The products' own hall is dark, its text white */
 .dusk, :global(.night) .dusk { opacity: 1; background: linear-gradient(0deg, #060711d9, #06071100 190px), linear-gradient(90deg, #060711b8, #06071173 26%, #06071100 50%); }
 
-/* The homepage's products can be turned by hand */
+/* The bright showroom: only the steps at the bottom need something dark behind them */
+.low { background: linear-gradient(0deg, #06122bc7, #06122b80 76px, #06122b00 190px); }
+:global(.building) .low { opacity: 0; }
+
+/* The showroom's products can be turned by hand */
 .hint { display: none; position: fixed; z-index: 1; left: 67%; bottom: 116px; transform: translateX(-50%); margin: 0; padding: 10px 16px; border-radius: 99px; background: #060711b3; color: #fff; font-size: 14px; line-height: 1; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
 :global(.ready) .hint { display: block; }
 :global(.ready.at-product:not(.turned):not(.reading)) .hint { opacity: 1; }
@@ -25,5 +29,6 @@
 @media (max-aspect-ratio: 9/10) {
   .hint { left: 50%; bottom: auto; top: 56%; }
   .veil { inset: 45% 0 0; background: linear-gradient(#d8d9dd00, #d8d9dde6 45%); }
+  .low { inset: 0; background: linear-gradient(0deg, #06122bb3, #06122b00 120px); }
   .dusk, :global(.night) .dusk { background: linear-gradient(#06071100, #060711e6 45%); }
 }

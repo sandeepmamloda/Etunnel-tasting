@@ -1,5 +1,29 @@
-/* Cut the way the camera frames the hall at any window size (resize and render in lib/scene/showroom.js) */
+/* begin.js puts the picture where the camera will draw the same view */
 .hall { display: none; }
-:global(.webgl) .hall { display: block; }
-.hall img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 67% 50%; background: #1e2448; }
-@media (max-aspect-ratio: 9/10) { .hall img { object-position: 50% 50%; } }
+:global(.webgl) .hall, :global(.plain) .hall { display: block; }
+.first { position: fixed; inset: 0; overflow: hidden; background: #8f9196; }
+.hall img { position: absolute; left: 0; top: 0; max-width: none; height: auto; }
+.hall img:not([src]) { visibility: hidden; }
+
+/* While the showroom is being built: what is going on, how far it is, and the way around it */
+.film { display: none; position: fixed; z-index: 2; left: 50%; bottom: 34px; transform: translateX(-50%); align-items: center; gap: 20px; padding: 7px 7px 7px 24px; border-radius: 99px; background: #060711b3; color: #fff; font-size: 15px; line-height: 1; white-space: nowrap; }
+:global(.webgl.building) .film { display: flex; }
+.film p { margin: 0; min-width: 11.2em; color: inherit; font-size: inherit; line-height: inherit; }
+.film i { --done: 0; position: relative; width: clamp(60px, 9vw, 150px); height: 2px; border-radius: 2px; overflow: hidden; background: #ffffff3d; }
+.film i::before { content: ''; position: absolute; inset: 0; background: #b9e4ff; transform-origin: 0 50%; transform: scaleX(var(--done)); }
+/* The film waits for files: the line keeps breathing */
+.film i[data-waits] { animation: waits 1.4s ease-in-out infinite; }
+.film i[data-waits]::before { transition: transform 0.5s ease-out; }
+@keyframes waits { 50% { opacity: 0.35; } }
+.film button { padding: 13px 22px; border: 0; border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+.film button:hover { background: #d5f0ff; }
+.film button:focus-visible { outline: 2px solid #b9e4ff; outline-offset: 3px; }
+:global(.webgl.building.skipped) .film button { display: none; }
+:global(.webgl.building.skipped) .film { padding: 20px 26px; }
+
+@media (max-width: 560px) {
+  .film { bottom: 22px; gap: 14px; padding-left: 20px; }
+  .film p { min-width: 10.6em; }
+  .film i { width: 44px; }
+  .film button { padding-inline: 18px; }
+}

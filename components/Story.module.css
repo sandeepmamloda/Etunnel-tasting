@@ -19,6 +19,10 @@
   :global(.webgl) .text, :global(.webgl) .text:has(h1):has(a) { max-width: 560px; }
 }
 
+/* While the showroom is being built (components/Hall.jsx) the words and the steps wait */
+.text, .rail { transition: opacity 0.7s 0.15s; }
+:global(.webgl.building) .text, :global(.webgl.building) .rail { opacity: 0; visibility: hidden; transition: none; }
+
 /* The steps stay at the bottom of the window as long as the story runs */
 .text h1 { font-size: clamp(34px, 4.6vw, 86px); line-height: 0.96; letter-spacing: -0.04em; }
 .text:not(:has(a)) h1 { font-size: clamp(32px, 3.3vw, 62px); }

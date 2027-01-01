@@ -2,9 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import 'lenis/dist/lenis.css'
+import { begin } from '@/lib/scene/begin'
+import { lay } from '@/lib/scene/lay'
 import styles from './Scene.module.css'
 
-const IN_HALL = ['', 'st-100v', 'pl-101v', 'sw-100v', 'cw-100v', 'sc-100p', 'cc-100', 'cr-100', 'iv-100m'] // pages that show the dark showroom; the same list as in lib/scene/run.js
+const IN_HALL = ['st-100v', 'pl-101v', 'sw-100v', 'cw-100v', 'sc-100p', 'cc-100', 'cr-100', 'iv-100m'] // pages that show the dark showroom; the same list as in lib/scene/run.js
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -22,6 +24,9 @@ export function Scene({ product, later = false }) {
     if (dark) {
       root.classList.add('night') // white text from the start: the hall's picture is dark
       if (!later) import('@/lib/scene/showroom').catch(() => {}) // both parts of the code at once
+    } else if (!product) {
+      begin(lay) // has run already where the page was read from the start
+      import('@/lib/scene/visit').catch(() => {})
     }
     const stop = new AbortController()
     const near = new Promise((done) => {
@@ -35,8 +40,12 @@ export function Scene({ product, later = false }) {
       .then(({ run }) => (stop.signal.aborted ? undefined : run(host.current, product, stop.signal, styles.meter)))
       .catch((error) => {
         if (stop.signal.aborted) return
-        console.error(error) // no WebGL: a plain page
-        root.classList.remove('webgl', 'night')
+        console.error(error) // no WebGL: a plain page, on /biometric/ before a picture of the hall
+        root.classList.remove('webgl', 'night', 'building')
+        if (!product && window.__hall) {
+          root.classList.add('plain')
+          window.__hall.show('hall')
+        }
         // The story may have hidden the blocks that were out of view
         for (const el of document.querySelectorAll('[data-panel]')) {
           el.style.opacity = ''
@@ -45,14 +54,14 @@ export function Scene({ product, later = false }) {
       })
     return () => {
       stop.abort()
-      root.classList.remove('webgl', 'ready', 'night', 'reading')
+      root.classList.remove('webgl', 'ready', 'night', 'reading', 'building', 'plain')
     }
   }, [product, dark, later])
 
   return (
     <>
       <div className={styles.scene} ref={host} aria-hidden="true" />
-      <div className={dark ? `${styles.veil} ${styles.dusk}` : styles.veil} aria-hidden="true" />
+      <div className={[styles.veil, dark && styles.dusk, !product && styles.low].filter(Boolean).join(' ')} aria-hidden="true" />
       {!product && <p className={styles.hint} aria-hidden="true">Drag to turn</p>}
     </>
   )
